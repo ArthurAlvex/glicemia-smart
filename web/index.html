@@ -54,5 +54,120 @@
     * https://docs.flutter.dev/platform-integration/web/initialization
   -->
   <script src="flutter_bootstrap.js" async></script>
+
+<dialog id="acessoDialog" style="
+  width: 85%;
+  max-width: 360px;
+  border: 0;
+  border-radius: 16px;
+  padding: 24px;
+  font-family: Arial, sans-serif;
+  color: #243b3b;
+  box-shadow: 0 10px 40px #0004;
+  box-sizing: border-box;
+">
+
+  <h2 style="color: #00897b; text-align: center;">
+    Glicemia Smart
+  </h2>
+
+  <p style="text-align: center;">
+    Identificação do participante
+  </p>
+
+  <form id="formAcesso">
+    <label for="nomeAcesso">Nome completo</label>
+
+    <input id="nomeAcesso"
+      type="text"
+      placeholder="Digite seu nome"
+      required
+      maxlength="100"
+      style="width: 100%; box-sizing: border-box;
+      padding: 12px; margin: 10px 0 16px;
+      border: 1px solid #ccc; border-radius: 8px;">
+
+    <label style="font-size: 13px;">
+      <input type="checkbox" id="consentimento" required>
+      Autorizo o registro do meu nome, data e horário
+      de acesso para fins acadêmicos.
+    </label>
+
+    <button id="btnEntrar" type="submit" style="
+      width: 100%;
+      background: #00897b;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 14px;
+      margin-top: 20px;
+      cursor: pointer;">
+      Registrar acesso e entrar
+    </button>
+
+    <button id="btnPular" type="button" style="
+      width: 100%;
+      background: transparent;
+      color: #00897b;
+      border: none;
+      padding: 12px;
+      cursor: pointer;">
+      Continuar sem identificação
+    </button>
+
+    <p id="statusAcesso" role="status"
+      style="font-size: 13px;"></p>
+
+  </form>
+</dialog>
+
+<script>
+  const dialog = document.getElementById("acessoDialog");
+  const form = document.getElementById("formAcesso");
+  const statusAcesso = document.getElementById("statusAcesso");
+  const btnEntrar = document.getElementById("btnEntrar");
+
+  dialog.showModal();
+
+  document.getElementById("btnPular")
+    .addEventListener("click", () => dialog.close());
+
+  form.addEventListener("submit", async function(event) {
+
+    event.preventDefault();
+
+    const nome = document.getElementById("nomeAcesso")
+      .value.trim();
+
+    if (!/^[\p{L}][\p{L} .'-]{1,99}$/u.test(nome)) {
+      statusAcesso.textContent = "Informe um nome válido.";
+      return;
+    }
+
+    const url = "https://script.google.com/macros/s/AKfycbzwNL0kiTSM7U1w4jVLTD_M5ij4FAsvph1j60T8dgGeZWp-v8Mk7dyDe0GwWl2qf5Gb/exec";
+
+    btnEntrar.disabled = true;
+    statusAcesso.textContent = "Enviando registro...";
+
+    try {
+      await fetch(url, {
+        method: "POST",
+        mode: "no-cors",
+        credentials: "omit",
+        body: new URLSearchParams({
+          nome: nome,
+          consentimento: "sim"
+        })
+      });
+
+      dialog.close();
+
+    } catch (erro) {
+      statusAcesso.textContent =
+        "Falha no envio. Tente novamente.";
+      btnEntrar.disabled = false;
+    }
+  });
+</script>
 </body>
 </html>
